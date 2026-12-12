@@ -1,0 +1,15 @@
+{
+  "name": "Moco Visitor Alert",
+  "short_name": "Visitor Alert",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
+    }
+  ]
+}

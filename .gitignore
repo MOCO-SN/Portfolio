@@ -1,0 +1,9 @@
+**/node_modules/
+**/.vite/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+visitor-monitor-app/android/.gradle/
+visitor-monitor-app/android/app/build/
+visitor-monitor-app/android/build/

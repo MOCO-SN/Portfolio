@@ -1,0 +1,10 @@
+{
+  "appId": "in.mocosn.visitormonitor",
+  "appName": "Moco Visitor Alert",
+  "webDir": "dist",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#06b6d4"
+    }
+  }
+}
