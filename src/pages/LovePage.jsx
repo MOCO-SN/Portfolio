@@ -42,10 +42,6 @@ export default function LovePage() {
       maxDuration: 10
     });
 
-    return () => {
-      sakura.clear();
-    };
-
     const verifySession = async () => {
       try {
         if (!uid || !hash) {
@@ -85,6 +81,7 @@ export default function LovePage() {
 
     return () => {
       isMounted = false;
+      sakura.clear();
     };
   }, [uid, hash, navigate]);
 
