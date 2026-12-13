@@ -11,8 +11,8 @@ export default function NotificationOverlay({ isOpen, onClose }) {
           <br />
           It contain info. about me.
           <br />
-          UI Version V9.0 <br />
-          Updated on 24-11-2026
+          UI Version V9.0 (beta)<br />
+          Updated on 13-12-2026
         </p>
         <hr />
         <button className="btnok" id="okBtn" type="button" onClick={onClose}>
