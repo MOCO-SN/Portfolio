@@ -6,6 +6,7 @@ import { auth } from "../firebase";
 
 import {
   clearSessionAndLogout,
+  initializeSession,
   isSessionValid,
   LOVE_SECRET,
   sha256,
@@ -35,15 +36,16 @@ export default function LovePage() {
 
   useEffect(() => {
     let isMounted = true;
- const sakura = new YZhanWeather();
+    const sakura = new YZhanWeather();
 
-  sakura.run("sakura", {
-    maxDuration: 10
-  });
+    sakura.run("sakura", {
+      maxDuration: 10
+    });
 
-  return () => {
-    sakura.clear();
-  };
+    return () => {
+      sakura.clear();
+    };
+
     const verifySession = async () => {
       try {
         if (!uid || !hash) {
@@ -55,10 +57,17 @@ export default function LovePage() {
 
         if (!isMounted) return;
 
-        if (hash !== expectedHash || !isSessionValid(uid)) {
+        const hashValid = hash === expectedHash;
+        const sessionValid = isSessionValid(uid);
+
+        if (!hashValid) {
           clearSessionAndLogout();
           navigate("/login", { replace: true });
           return;
+        }
+
+        if (hashValid && !sessionValid) {
+          initializeSession(uid);
         }
 
         setStatus("authorized");

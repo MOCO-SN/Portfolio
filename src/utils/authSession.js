@@ -2,7 +2,10 @@
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 
-// Session expires after 15 minutes
+// ==================================================
+// SESSION CONFIGURATION
+// ==================================================
+
 export const SESSION_DURATION = 15 * 60 * 1000;
 
 export const LOVE_SECRET = "MocoSecretLove2025";
@@ -12,9 +15,9 @@ const USER_ID_KEY = "loggedInUserId";
 const SESSION_EXPIRY_KEY = "sessionExpiry";
 const LAST_ACTIVITY_KEY = "lastActivityTime";
 
-// --------------------------------------------------
+// ==================================================
 // SHA-256 HASH
-// --------------------------------------------------
+// ==================================================
 
 export async function sha256(message) {
   const encoder = new TextEncoder();
@@ -25,20 +28,18 @@ export async function sha256(message) {
     data
   );
 
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-
-  return hashArray
-    .map((byte) => byte.toString(16).padStart(2, "0"))
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(byte => byte.toString(16).padStart(2, "0"))
     .join("");
 }
 
-// --------------------------------------------------
+// ==================================================
 // INITIALIZE SESSION
-// --------------------------------------------------
+// ==================================================
 
 export function initializeSession(userId) {
   if (!userId) {
-    throw new Error("User ID is required to initialize session.");
+    throw new Error("User ID is required.");
   }
 
   const now = Date.now();
@@ -52,73 +53,76 @@ export function initializeSession(userId) {
     LAST_ACTIVITY_KEY,
     String(now)
   );
+
+  return true;
 }
 
-// --------------------------------------------------
+// ==================================================
 // CHECK SESSION VALIDITY
-// --------------------------------------------------
+// ==================================================
 
 export function isSessionValid(expectedUid = null) {
   const userId = localStorage.getItem(USER_ID_KEY);
-  const sessionExpiry = localStorage.getItem(SESSION_EXPIRY_KEY);
-  const lastActivity = localStorage.getItem(LAST_ACTIVITY_KEY);
+  const expiry = Number(
+    localStorage.getItem(SESSION_EXPIRY_KEY)
+  );
+  const lastActivity = Number(
+    localStorage.getItem(LAST_ACTIVITY_KEY)
+  );
 
-  if (!userId || !sessionExpiry || !lastActivity) {
-    return false;
-  }
+  if (!userId) return false;
 
   if (expectedUid && userId !== expectedUid) {
     return false;
   }
 
-  const now = Date.now();
-
-  const expiryTime = Number(sessionExpiry);
-  const lastActivityTime = Number(lastActivity);
-
   if (
-    !Number.isFinite(expiryTime) ||
-    !Number.isFinite(lastActivityTime)
+    !Number.isFinite(expiry) ||
+    !Number.isFinite(lastActivity) ||
+    expiry <= 0 ||
+    lastActivity <= 0
   ) {
     return false;
   }
 
-  // Absolute session expiry
-  if (now >= expiryTime) {
-    return false;
-  }
+  const now = Date.now();
 
-  // Inactivity timeout
-  if (now - lastActivityTime >= SESSION_DURATION) {
-    return false;
-  }
+  // Reject future timestamps
+  if (lastActivity > now) return false;
 
-  // Reject timestamps from the future
-  if (lastActivityTime > now) {
+  // Absolute expiry
+  if (now >= expiry) return false;
+
+  // Inactivity expiry
+  if (now - lastActivity >= SESSION_DURATION) {
     return false;
   }
 
   return true;
 }
 
-// --------------------------------------------------
+// ==================================================
 // UPDATE USER ACTIVITY
-// --------------------------------------------------
+// ==================================================
 
 export function updateActivity() {
   if (!isSessionValid()) {
-    return;
+    return false;
   }
+
+  const now = Date.now();
 
   localStorage.setItem(
     LAST_ACTIVITY_KEY,
-    String(Date.now())
+    String(now)
   );
+
+  return true;
 }
 
-// --------------------------------------------------
+// ==================================================
 // SETUP ACTIVITY LISTENERS
-// --------------------------------------------------
+// ==================================================
 
 export function setupActivityListeners() {
   const events = [
@@ -127,28 +131,43 @@ export function setupActivityListeners() {
     "touchstart",
     "scroll",
     "click",
+    "mousemove"
   ];
 
+  let lastUpdate = 0;
+
   const handleActivity = () => {
+    const now = Date.now();
+
+    // Avoid excessive localStorage writes
+    if (now - lastUpdate < 3000) return;
+
+    lastUpdate = now;
+
     updateActivity();
   };
 
-  events.forEach((event) => {
-    document.addEventListener(event, handleActivity, {
-      passive: true,
-    });
+  events.forEach(event => {
+    document.addEventListener(
+      event,
+      handleActivity,
+      { passive: true }
+    );
   });
 
   return () => {
-    events.forEach((event) => {
-      document.removeEventListener(event, handleActivity);
+    events.forEach(event => {
+      document.removeEventListener(
+        event,
+        handleActivity
+      );
     });
   };
 }
 
-// --------------------------------------------------
-// CLEAR SESSION
-// --------------------------------------------------
+// ==================================================
+// CLEAR LOCAL SESSION
+// ==================================================
 
 export function clearLocalSession() {
   localStorage.removeItem(USER_ID_KEY);
@@ -156,16 +175,18 @@ export function clearLocalSession() {
   localStorage.removeItem(LAST_ACTIVITY_KEY);
 }
 
-// --------------------------------------------------
+// ==================================================
 // LOGOUT
-// --------------------------------------------------
+// ==================================================
 
 export async function clearSessionAndLogout() {
   clearLocalSession();
 
   try {
     await signOut(auth);
+    return true;
   } catch (error) {
-    console.warn("SignOut error:", error);
+    console.error("Firebase logout error:", error);
+    return false;
   }
 }

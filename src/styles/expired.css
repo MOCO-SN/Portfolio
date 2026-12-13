@@ -1,0 +1,79 @@
+
+.session-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.session-modal {
+  width: 100%;
+  max-width: 390px;
+  padding: 35px 28px;
+  text-align: center;
+  color: #fff;
+  background: #151515;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
+  animation: sessionPopup 0.3s ease;
+}
+
+.session-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  background: rgba(0, 128, 101, 0.15);
+  border-radius: 50%;
+}
+
+.session-modal h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.session-modal p {
+  margin-bottom: 25px;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.session-modal button {
+  width: 100%;
+  padding: 14px;
+  color: white;
+  background: #008065;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.session-modal button:hover {
+  background: #009b7a;
+}
+
+@keyframes sessionPopup {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

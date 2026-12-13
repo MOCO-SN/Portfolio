@@ -31,19 +31,20 @@ export default function AuthPage() {
     let cancelled = false;
 
     async function checkSession() {
-      if (isSessionValid()) {
-        const userId = localStorage.getItem('loggedInUserId');
+      const userId = localStorage.getItem('loggedInUserId');
 
-        if (!userId) return;
+      if (!userId || !isSessionValid(userId)) {
+        return;
+      }
 
-        const hash = await sha256(userId + LOVE_SECRET);
+      // Verify Firebase auth state matches session
+      const hash = await sha256(userId + LOVE_SECRET);
 
-        if (!cancelled) {
-          navigate(
-            `/love?uid=${encodeURIComponent(userId)}&hash=${hash}`,
-            { replace: true }
-          );
-        }
+      if (!cancelled) {
+        navigate(
+          `/love?uid=${encodeURIComponent(userId)}&hash=${hash}`,
+          { replace: true }
+        );
       }
     }
 

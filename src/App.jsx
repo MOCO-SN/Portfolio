@@ -17,10 +17,12 @@ function RedirectWithQuery({ to }) {
   const { search, hash } = useLocation();
   return <Navigate to={{ pathname: to, search, hash }} replace />;
 }
+import SessionMonitor from "./components/SessionMonitor";
 
 export default function App() {
   return (
     <BrowserRouter>
+   <SessionMonitor />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<HomePage />} />
